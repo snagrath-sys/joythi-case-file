@@ -63,6 +63,18 @@
           </article>
         </section>
 
+        <section class="history-graph-panel" aria-labelledby="history-graph-title">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">Medical history</span>
+              <h2 id="history-graph-title">Click a date to review the day</h2>
+            </div>
+            <button class="secondary-button" id="add-date-record" type="button">＋ Add to selected date</button>
+          </div>
+          <div class="history-graph" id="history-graph" aria-label="Interactive medical history graph"></div>
+          <div class="selected-day" id="selected-day" aria-live="polite"></div>
+        </section>
+
         <section class="workspace-grid">
           <div class="timeline-panel">
             <div class="section-heading">
@@ -77,6 +89,10 @@
                   <option value="scan">scans</option>
                   <option value="medication">medications</option>
                   <option value="visit">visits</option>
+                  <option value="symptom">symptoms</option>
+                  <option value="device">device readings</option>
+                  <option value="procedure">procedures</option>
+                  <option value="other">other events</option>
                 </select>
               </label>
             </div>
@@ -113,6 +129,10 @@
               <option value="scan">Scan / imaging</option>
               <option value="medication">Medication administered</option>
               <option value="visit">Visit / encounter</option>
+              <option value="symptom">Symptom</option>
+              <option value="device">Trackable device reading</option>
+              <option value="procedure">Procedure</option>
+              <option value="other">Other event</option>
             </select>
           </label>
           <label>Date
@@ -132,6 +152,20 @@
               <option>Held</option>
               <option>Discontinued</option>
             </select>
+          </label>
+          <label id="device-field">Device or measurement
+            <input id="record-device" placeholder="e.g. Apple Watch · heart rate · 92 bpm" />
+          </label>
+          <label id="severity-field">Severity
+            <select id="record-severity">
+              <option value="">Not specified</option>
+              <option>Mild</option>
+              <option>Moderate</option>
+              <option>Severe</option>
+            </select>
+          </label>
+          <label class="form-wide" id="detail-field">Details
+            <input id="record-detail" placeholder="e.g. 17 mm lesion, left hand tremor, or procedure outcome" />
           </label>
           <label class="form-wide">What the record says
             <textarea id="record-summary" rows="4" required placeholder="Preserve the source wording. Add measurements, findings, and context."></textarea>
