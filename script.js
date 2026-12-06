@@ -16,6 +16,18 @@ const severityField = document.querySelector("#severity-field");
 const detailField = document.querySelector("#detail-field");
 const historyGraph = document.querySelector("#history-graph");
 const selectedDay = document.querySelector("#selected-day");
+const reportDialog = document.querySelector("#report-dialog");
+const reportForm = document.querySelector("#report-form");
+const reportFile = document.querySelector("#report-file");
+const reportText = document.querySelector("#report-text");
+const reportType = document.querySelector("#report-type");
+const reportDate = document.querySelector("#report-date");
+const analysisStatus = document.querySelector("#analysis-status");
+const analysisResult = document.querySelector("#analysis-result");
+const analysisOutput = document.querySelector("#analysis-output");
+const saveAnalysisRecord = document.querySelector("#save-analysis-record");
+const apiBaseUrl = document.querySelector('meta[name="api-base-url"]')?.content.trim().replace(/\/$/, "");
+let latestAnalysis = null;
 
 const demoRecords = [
   {
@@ -255,6 +267,76 @@ function renderSources() {
   `).join("") : `<div class="source-empty">No linked reports or scans yet.<br />Add a source URL when saving a record.</div>`;
 }
 
+async function extractReportText(file) {
+  if (!file) return reportText.value.trim();
+  if (file.size > 15 * 1024 * 1024) throw new Error("Please choose a file smaller than 15 MB.");
+  if (file.type === "text/plain" || /\.(txt|md)$/i.test(file.name)) return file.text();
+  if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) {
+    throw new Error("Choose a PDF, TXT, or Markdown file.");
+  }
+  if (!window.pdfjsLib) throw new Error("PDF text extraction is unavailable. Check the network connection and try again.");
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const document = await window.pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const pages = [];
+  for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+    const page = await document.getPage(pageNumber);
+    const content = await page.getTextContent();
+    const text = content.items.map((item) => "str" in item ? item.str : "").join(" ").trim();
+    if (text) pages.push(`Page ${pageNumber}\n${text}`);
+  }
+  const extracted = pages.join("\n\n");
+  if (!extracted) throw new Error("No selectable text was found. This PDF may need OCR before it can be analyzed.");
+  return extracted;
+}
+
+function openReportDialog() {
+  reportForm.reset();
+  reportDate.value = new Date().toISOString().slice(0, 10);
+  analysisStatus.textContent = "";
+  analysisResult.hidden = true;
+  latestAnalysis = null;
+  reportDialog.showModal();
+}
+
+async function analyzeReport() {
+  const file = reportFile.files[0];
+  const text = (await extractReportText(file)).trim();
+  if (!text) throw new Error("Add a PDF, text file, or pasted report text first.");
+  const sourceTitle = file?.name || "Pasted report";
+  const reportId = `report-${Date.now()}`;
+  const clippedText = text.length > 1_500_000 ? text.slice(0, 1_500_000) : text;
+  const response = await fetch(apiBaseUrl || "/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      case_id: caseInput.value.trim() || "jyothi",
+      messages: [{
+        role: "user",
+        content: `Analyze the supplied report as an oncology evidence summary. Return clearly labeled sections: plain-language family summary, physician summary, dated medication/event timeline, evidence table with source quotes, uncertainties/conflicts, and the required clinical disclaimer. Do not diagnose or recommend treatment. The report title is "${sourceTitle}" and its type is "${reportType.value}".`,
+      }],
+      records: [{
+        id: reportId,
+        type: reportType.value,
+        title: sourceTitle,
+        content: clippedText,
+        citation: reportDate.value ? `Reported date: ${reportDate.value}` : undefined,
+      }],
+    }),
+  });
+  const payload = await response.json();
+  if (!response.ok || payload.error) throw new Error(payload.error?.message || "The report analysis service could not complete the request.");
+  latestAnalysis = {
+    id: reportId,
+    title: sourceTitle,
+    date: reportDate.value || new Date().toISOString().slice(0, 10),
+    text: clippedText,
+    answer: payload.answer,
+  };
+  analysisOutput.textContent = payload.answer;
+  analysisResult.hidden = false;
+  analysisStatus.textContent = "Analysis complete. Review the source-linked summary before saving it to the timeline.";
+}
+
 function render() {
   renderSummary();
   renderHistoryGraph();
@@ -283,8 +365,11 @@ function openDialog(date = "") {
 
 document.querySelector("#open-add-record").addEventListener("click", openDialog);
 document.querySelector("#add-date-record").addEventListener("click", () => openDialog(selectedDate));
+document.querySelector("#open-report-analysis").addEventListener("click", openReportDialog);
 document.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
 document.querySelector("#cancel-dialog").addEventListener("click", () => dialog.close());
+document.querySelector("#close-report-dialog").addEventListener("click", () => reportDialog.close());
+document.querySelector("#cancel-report-dialog").addEventListener("click", () => reportDialog.close());
 typeInput.addEventListener("change", updateConditionalFields);
 filter.addEventListener("change", renderTimeline);
 
@@ -307,6 +392,39 @@ form.addEventListener("submit", (event) => {
   saveRecords();
   render();
   dialog.close();
+});
+
+reportForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  analysisStatus.textContent = "Extracting report text and requesting an evidence summary…";
+  analysisResult.hidden = true;
+  const button = document.querySelector("#analyze-report");
+  button.disabled = true;
+  try {
+    await analyzeReport();
+  } catch (error) {
+    analysisStatus.textContent = error instanceof Error ? error.message : "Report analysis failed.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+saveAnalysisRecord.addEventListener("click", () => {
+  if (!latestAnalysis) return;
+  records.push({
+    id: latestAnalysis.id,
+    type: "report",
+    date: latestAnalysis.date,
+    title: latestAnalysis.title,
+    detail: `Analyzed ${reportType.options[reportType.selectedIndex].text}`,
+    summary: latestAnalysis.answer,
+    content: latestAnalysis.text,
+    source: "",
+  });
+  selectedDate = latestAnalysis.date;
+  saveRecords();
+  render();
+  reportDialog.close();
 });
 
 timeline.addEventListener("click", (event) => {
