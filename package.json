@@ -10,5 +10,8 @@
   },
   "dependencies": {
     "@github/copilot-sdk": "1.0.7"
+  },
+  "optionalDependencies": {
+    "@github/copilot-linux-x64": "1.0.121"
   }
 }
