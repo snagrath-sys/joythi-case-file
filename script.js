@@ -2,6 +2,7 @@ const STORAGE_KEY = "jyothi-case-emr-records-v1";
 const CASE_KEY = "jyothi-case-emr-case-id";
 
 const timeline = document.querySelector("#timeline");
+const timelinePlot = document.querySelector("#timeline-plot");
 const sourceList = document.querySelector("#source-list");
 const caseInput = document.querySelector("#case-id");
 const filter = document.querySelector("#timeline-filter");
@@ -148,12 +149,13 @@ function renderSummary() {
 function renderTimeline() {
   const selected = filter.value;
   const visible = sortedRecords().filter((record) => selected === "all" || record.type === selected);
+  renderTimelinePlot(visible);
   if (!visible.length) {
     timeline.innerHTML = `<div class="empty-state"><span>⌁</span><strong>No ${selected === "all" ? "" : typeLabel(selected).toLowerCase() + " "}records yet.</strong><p>Add a record to place it on the case timeline.</p></div>`;
     return;
   }
   timeline.innerHTML = visible.map((record) => `
-    <article class="timeline-entry ${record.demo ? "is-demo" : ""}">
+    <article class="timeline-entry ${record.demo ? "is-demo" : ""}" data-record-id="${escapeHtml(record.id)}">
       <div class="timeline-marker ${escapeHtml(record.type)}">${typeIcon(record.type)}</div>
       <div class="timeline-content">
         <div class="timeline-meta"><span>${typeLabel(record.type)}</span><time>${formatDate(record.date)}</time>${record.demo ? '<em>Demo</em>' : ""}</div>
@@ -214,6 +216,32 @@ function renderSelectedDay() {
       `).join("") : '<p class="day-empty">Nothing has been logged for this date yet.</p>'}
     </div>
   `;
+}
+
+function renderTimelinePlot(visible) {
+  if (!visible.length) {
+    timelinePlot.innerHTML = `<div class="plot-empty">Add dated records to plot the case chronology.</div>`;
+    return;
+  }
+  const dates = visible.map((record) => new Date(`${record.date}T00:00:00`).getTime()).filter(Number.isFinite);
+  const first = Math.min(...dates);
+  const last = Math.max(...dates);
+  const range = Math.max(last - first, 86_400_000);
+  const ticks = [...new Set(visible.map((record) => record.date))].sort();
+  const tickMarkup = ticks.map((date) => {
+    const position = ((new Date(`${date}T00:00:00`).getTime() - first) / range) * 100;
+    return `<span class="plot-tick" style="left:${position}%"><i></i><b>${formatDate(date)}</b></span>`;
+  }).join("");
+  const lanes = ["report", "scan", "medication", "visit"];
+  const laneMarkup = lanes.map((lane) => {
+    const events = visible.filter((record) => record.type === lane);
+    const nodes = events.map((record) => {
+      const position = ((new Date(`${record.date}T00:00:00`).getTime() - first) / range) * 100;
+      return `<button class="plot-node ${lane}" data-focus="${escapeHtml(record.id)}" style="left:${position}%" title="${escapeHtml(record.title)}"><span>${typeIcon(lane)}</span></button>`;
+    }).join("");
+    return `<div class="plot-lane"><label>${typeLabel(lane)}</label><div class="plot-track">${nodes}</div></div>`;
+  }).join("");
+  timelinePlot.innerHTML = `<div class="plot-axis">${tickMarkup}</div>${laneMarkup}`;
 }
 
 function renderSources() {
@@ -287,6 +315,12 @@ timeline.addEventListener("click", (event) => {
   records = records.filter((record) => record.id !== button.dataset.delete);
   saveRecords();
   render();
+});
+
+timelinePlot.addEventListener("click", (event) => {
+  const node = event.target.closest("[data-focus]");
+  if (!node) return;
+  document.querySelector(`[data-record-id="${CSS.escape(node.dataset.focus)}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
 historyGraph.addEventListener("click", (event) => {
