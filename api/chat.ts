@@ -86,6 +86,19 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+function textFromModelContent(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) {
+    return value.map(textFromModelContent).filter(Boolean).join("\n");
+  }
+  if (value && typeof value === "object") {
+    const item = value as Record<string, unknown>;
+    if (typeof item.text === "string") return item.text;
+    if ("content" in item) return textFromModelContent(item.content);
+  }
+  return "";
+}
+
 function validateBody(value: unknown): { body?: RequestBody; error?: string } {
   if (!value || typeof value !== "object") {
     return { error: "Request body must be a JSON object." };
@@ -263,7 +276,7 @@ export default async function handler(
     );
 
     const payload = (await modelResponse.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
+      choices?: Array<{ message?: { content?: unknown } }>;
       error?: { message?: string; type?: string };
     };
     if (!modelResponse.ok) {
@@ -277,7 +290,7 @@ export default async function handler(
       });
     }
 
-    const answer = payload.choices?.[0]?.message?.content;
+    const answer = textFromModelContent(payload.choices?.[0]?.message?.content);
     if (!isNonEmptyString(answer)) {
       return respond(res, 502, {
         case_id,
