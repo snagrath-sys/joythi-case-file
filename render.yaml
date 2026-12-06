@@ -3,7 +3,7 @@ services:
     name: joythi-case-emr-copilot
     runtime: node
     plan: free
-    buildCommand: npm install --include=optional
+    buildCommand: npm install --include=optional --force @github/copilot-linux-x64@1.0.121
     startCommand: npm start
     envVars:
       - key: COPILOT_GITHUB_TOKEN
