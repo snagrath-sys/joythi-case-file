@@ -3,125 +3,82 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="A calm, modern workspace for turning clinical information into clearer next steps." />
-    <title>Jyothi's Case EMR | Clarity for every case</title>
+    <meta name="description" content="A case-isolated EMR evidence assistant for research tumor-board workflows." />
+    <meta name="api-base-url" content="" />
+    <title>Jyothi's Case EMR | Evidence Agent</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="page-shell">
-      <header class="site-header">
-        <a class="brand" href="#" aria-label="Jyothi's Case EMR home">
-          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+    <div class="app-shell">
+      <header class="app-header">
+        <a class="brand" href="/" aria-label="Jyothi's Case EMR home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
           <span>Jyothi's Case EMR</span>
         </a>
-        <nav class="main-nav" aria-label="Primary navigation">
-          <a href="#workflow">Workflow</a>
-          <a href="#principles">Principles</a>
-          <a href="#contact">Contact</a>
-        </nav>
-        <a class="header-cta" href="#contact">Request a demo <span aria-hidden="true">↗</span></a>
+        <div class="header-status"><span class="status-dot"></span> Evidence Agent <span class="beta">BETA</span></div>
+        <a class="header-link" href="https://github.com/snagrath-sys/joythi-case-file" target="_blank" rel="noreferrer">Repository ↗</a>
       </header>
 
-      <main>
-        <section class="hero">
-          <div class="hero-copy">
-            <p class="eyebrow"><span class="pulse"></span> A calmer way to work through complex cases</p>
-            <h1>Make every<br /><em>case clearer.</em></h1>
-            <p class="hero-text">A focused workspace for organizing clinical information, spotting the signal, and moving confidently from evidence to action.</p>
-            <div class="hero-actions">
-              <a class="button button-primary" href="#workflow">Explore the workflow <span aria-hidden="true">→</span></a>
-              <a class="text-link" href="#principles">Why it works <span aria-hidden="true">↗</span></a>
+      <main class="workspace">
+        <aside class="sidebar">
+          <div class="sidebar-heading">
+            <span class="eyebrow">Active workspace</span>
+            <button class="new-chat" id="new-chat" type="button" aria-label="Start a new chat">＋</button>
+          </div>
+          <label class="case-label" for="case-id">Case ID</label>
+          <div class="case-input-wrap">
+            <span aria-hidden="true">⌁</span>
+            <input id="case-id" value="jyothi" autocomplete="off" />
+          </div>
+          <p class="sidebar-help">Every request is scoped to this case. Change it before asking a patient-specific question.</p>
+          <div class="sidebar-divider"></div>
+          <div class="sidebar-section-title">Evidence status</div>
+          <div class="status-card">
+            <span class="status-icon">!</span>
+            <div><strong>No records connected</strong><small>Upload or connect case records to begin.</small></div>
+          </div>
+          <div class="sidebar-section-title">What this agent does</div>
+          <ul class="capabilities">
+            <li><span>01</span>Extract facts with dates, units, and sources</li>
+            <li><span>02</span>Separate documented, measured, and missing evidence</li>
+            <li><span>03</span>Flag conflicts and the next missing record</li>
+          </ul>
+          <div class="sidebar-footer"><span class="lock">⌑</span> Case-isolated by design</div>
+        </aside>
+
+        <section class="chat-panel" aria-label="Chat with the EMR Evidence Agent">
+          <div class="chat-header">
+            <div>
+              <span class="eyebrow">Research tumor-board workflow</span>
+              <h1>Ask about the active case.</h1>
             </div>
-            <div class="hero-note">
-              <span class="note-icon" aria-hidden="true">✦</span>
-              <span>Designed around the people behind every case.</span>
+            <div class="agent-avatar" aria-hidden="true">✦</div>
+          </div>
+          <div class="conversation" id="conversation" aria-live="polite">
+            <div class="message agent-message">
+              <div class="message-avatar">✦</div>
+              <div class="message-body">
+                <div class="message-meta">Evidence Agent <time>now</time></div>
+                <p>I’m ready to help review the records connected to <strong id="welcome-case">jyothi</strong>. Ask me for a documented fact, a timeline detail, or the next missing piece of evidence.</p>
+                <p class="muted-note">No patient records are connected yet, so I will not infer or invent case findings.</p>
+              </div>
+            </div>
+            <div class="suggestions" id="suggestions">
+              <button type="button" data-prompt="What records are available for this case?">What records are available?</button>
+              <button type="button" data-prompt="What is the most important missing evidence?">What is missing?</button>
+              <button type="button" data-prompt="Summarize the active case with citations.">Summarize the case</button>
             </div>
           </div>
-          <div class="hero-visual" aria-label="Illustration of the case overview dashboard">
-            <div class="orb orb-one"></div>
-            <div class="orb orb-two"></div>
-            <div class="dashboard-card">
-              <div class="card-topline"><span>CASE OVERVIEW</span><span class="status-dot">● Active</span></div>
-              <div class="patient-row">
-                <div class="avatar">JM</div>
-                <div><strong>Case JM-2048</strong><small>Updated just now</small></div>
-                <span class="more">•••</span>
-              </div>
-              <div class="metric-grid">
-                <div class="metric"><span>Key findings</span><strong>08</strong><i class="teal-bar"></i></div>
-                <div class="metric"><span>Open questions</span><strong>03</strong><i class="coral-bar"></i></div>
-              </div>
-              <div class="insight">
-                <span class="insight-icon">✦</span>
-                <div><small>CASE INSIGHT</small><p>Three findings connect to the same clinical thread.</p></div>
-                <span class="insight-arrow">↗</span>
-              </div>
-              <div class="mini-chart" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-            </div>
-            <div class="floating-card floating-card-top"><span class="check">✓</span><div><strong>Timeline aligned</strong><small>All records in one view</small></div></div>
-            <div class="floating-card floating-card-bottom"><span class="spark">✦</span><div><strong>Signal found</strong><small>Pattern confidence <b>92%</b></small></div></div>
-          </div>
-        </section>
-
-        <section class="trusted" aria-label="Product promise">
-          <span>Built for thoughtful care teams</span>
-          <div class="trusted-line"></div>
-          <span>Less noise. More context. Better decisions.</span>
-        </section>
-
-        <section class="workflow-section" id="workflow">
-          <div class="section-heading">
-            <p class="eyebrow">One connected workflow</p>
-            <h2>From scattered details<br />to a shared <em>picture.</em></h2>
-            <p>Bring the whole case together without losing the human context that makes it meaningful.</p>
-          </div>
-          <div class="feature-grid">
-            <article class="feature-card feature-card-dark">
-              <span class="feature-number">01</span>
-              <div class="feature-icon icon-organize">◎</div>
-              <h3>Organize the story</h3>
-              <p>See notes, observations, and records in a timeline built for understanding—not just storage.</p>
-              <a href="#contact" aria-label="Learn more about organizing the story">Learn more <span>↗</span></a>
-            </article>
-            <article class="feature-card feature-card-light">
-              <span class="feature-number">02</span>
-              <div class="feature-icon icon-connect">⌁</div>
-              <h3>Connect the signal</h3>
-              <p>Surface relationships between findings so your team can focus on what changes the next step.</p>
-              <a href="#contact" aria-label="Learn more about connecting the signal">Learn more <span>↗</span></a>
-            </article>
-            <article class="feature-card feature-card-coral">
-              <span class="feature-number">03</span>
-              <div class="feature-icon icon-decide">↗</div>
-              <h3>Move with confidence</h3>
-              <p>Turn shared context into a clear plan, with decisions that are easier to explain and revisit.</p>
-              <a href="#contact" aria-label="Learn more about moving with confidence">Learn more <span>↗</span></a>
-            </article>
-          </div>
-        </section>
-
-        <section class="principles-section" id="principles">
-          <div class="principles-visual"><div class="ring ring-large"></div><div class="ring ring-small"></div><span>✦</span></div>
-          <div class="principles-copy">
-            <p class="eyebrow">Our north star</p>
-            <h2>Technology should<br />make room for <em>care.</em></h2>
-            <p>Jyothy's Case EMR is designed to reduce cognitive load, strengthen collaboration, and keep the person—not the paperwork—at the center.</p>
-            <div class="principle-list"><div><b>01</b><span>Human-centered by default</span></div><div><b>02</b><span>Clear enough to share</span></div><div><b>03</b><span>Flexible enough to grow</span></div></div>
-          </div>
-        </section>
-
-        <section class="contact-section" id="contact">
-          <p class="eyebrow">Start a conversation</p>
-          <h2>Better context is<br /><em>closer than you think.</em></h2>
-          <p>Tell us what your team is trying to make clearer.</p>
-          <a class="button button-primary" href="mailto:hello@example.com">Get in touch <span aria-hidden="true">↗</span></a>
+          <form class="composer" id="chat-form">
+            <textarea id="message-input" rows="1" placeholder="Ask a question about the active case..." aria-label="Message" required></textarea>
+            <button class="send-button" type="submit" aria-label="Send message">↑</button>
+          </form>
+          <p class="composer-note">Evidence Agent can make mistakes. Verify every material finding against the cited source.</p>
         </section>
       </main>
-
-      <footer class="site-footer"><span>© 2026 Jyothi's Case EMR</span><span>Built with care for clearer casework.</span><a href="#">Back to top ↑</a></footer>
     </div>
     <script src="script.js"></script>
   </body>
