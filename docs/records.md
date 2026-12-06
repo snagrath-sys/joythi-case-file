@@ -1,7 +1,14 @@
 # Evidence records
 
-`POST /api/chat` accepts an optional `records` array. Records are scoped to the
-`case_id` in the same request; they are not persisted by this scaffold.
+The GitHub Pages workspace now also provides a local structured-record index.
+Records entered through the dashboard are stored in that browser's
+`localStorage` until a secure records service is connected. The dashboard
+supports reports, scans, visits, and medication administrations, sorts them by
+date, and preserves an optional HTTPS source link.
+
+The backend `POST /api/chat` accepts an optional `records` array. Records are
+scoped to the `case_id` in the same request; they are not persisted by that
+scaffold.
 
 ```json
 {

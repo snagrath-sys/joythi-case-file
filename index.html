@@ -3,9 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="A case-isolated EMR evidence assistant for research tumor-board workflows." />
-    <meta name="api-base-url" content="https://joythi-case-file1.vercel.app/api/chat" />
-    <title>Jyothi's Case EMR | Evidence Agent</title>
+    <meta name="description" content="A structured, source-linked EMR case workspace." />
+    <title>Jyothi's Case EMR | Case workspace</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -18,68 +17,136 @@
           <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
           <span>Jyothi's Case EMR</span>
         </a>
-        <div class="header-status"><span class="status-dot"></span> Evidence Agent <span class="beta">BETA</span></div>
+        <div class="header-status"><span class="status-dot"></span> Structured case workspace <span class="beta">LOCAL</span></div>
         <a class="header-link" href="https://github.com/snagrath-sys/joythi-case-file" target="_blank" rel="noreferrer">Repository ↗</a>
       </header>
 
-      <main class="workspace">
-        <aside class="sidebar">
-          <div class="sidebar-heading">
-            <span class="eyebrow">Active workspace</span>
-            <button class="new-chat" id="new-chat" type="button" aria-label="Start a new chat">＋</button>
+      <main class="dashboard">
+        <section class="page-heading">
+          <div>
+            <span class="eyebrow">Case workspace</span>
+            <h1>Build the record before asking questions.</h1>
+            <p class="intro">Add reports, scans, visits, and medication administrations. The workspace organizes events by date and keeps every summary linked to its source.</p>
           </div>
-          <label class="case-label" for="case-id">Case ID</label>
-          <div class="case-input-wrap">
-            <span aria-hidden="true">⌁</span>
+          <button class="primary-button" id="open-add-record" type="button">＋ Add record</button>
+        </section>
+
+        <section class="case-bar" aria-label="Active case">
+          <div>
+            <label for="case-id">Active case</label>
             <input id="case-id" value="jyothi" autocomplete="off" />
           </div>
-          <p class="sidebar-help">Every request is scoped to this case. Change it before asking a patient-specific question.</p>
-          <div class="sidebar-divider"></div>
-          <div class="sidebar-section-title">Evidence status</div>
-          <div class="status-card">
-            <span class="status-icon">!</span>
-            <div><strong>No records connected</strong><small>Upload or connect case records to begin.</small></div>
-          </div>
-          <div class="sidebar-section-title">What this agent does</div>
-          <ul class="capabilities">
-            <li><span>01</span>Extract facts with dates, units, and sources</li>
-            <li><span>02</span>Separate documented, measured, and missing evidence</li>
-            <li><span>03</span>Flag conflicts and the next missing record</li>
-          </ul>
-          <div class="sidebar-footer"><span class="lock">⌑</span> Case-isolated by design</div>
-        </aside>
+          <div class="case-safety"><span>⌁</span> Records stay in this browser until a secure storage service is connected.</div>
+          <button class="text-button" id="reset-demo" type="button">Reset demo data</button>
+        </section>
 
-        <section class="chat-panel" aria-label="Chat with the EMR Evidence Agent">
-          <div class="chat-header">
-            <div>
-              <span class="eyebrow">Research tumor-board workflow</span>
-              <h1>Ask about the active case.</h1>
+        <section class="summary-grid" aria-label="Case overview">
+          <article class="summary-card summary-card-wide">
+            <div class="card-heading"><span class="eyebrow">Medical history summary</span><span class="summary-icon">✦</span></div>
+            <p id="history-summary">No records have been added yet.</p>
+            <small id="summary-note">Add a report, scan, visit, or medication to begin building the summary.</small>
+          </article>
+          <article class="summary-card">
+            <span class="eyebrow">Records</span>
+            <strong class="metric" id="record-count">0</strong>
+            <small>source-linked entries</small>
+          </article>
+          <article class="summary-card">
+            <span class="eyebrow">Medications</span>
+            <strong class="metric" id="medication-count">0</strong>
+            <small>administrations logged</small>
+          </article>
+          <article class="summary-card">
+            <span class="eyebrow">Date span</span>
+            <strong class="metric metric-date" id="date-span">—</strong>
+            <small id="date-span-note">Add dated records</small>
+          </article>
+        </section>
+
+        <section class="workspace-grid">
+          <div class="timeline-panel">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">Chronology</span>
+                <h2>Case timeline</h2>
+              </div>
+              <label class="filter-label" for="timeline-filter">Show
+                <select id="timeline-filter">
+                  <option value="all">all records</option>
+                  <option value="report">reports</option>
+                  <option value="scan">scans</option>
+                  <option value="medication">medications</option>
+                  <option value="visit">visits</option>
+                </select>
+              </label>
             </div>
-            <div class="agent-avatar" aria-hidden="true">✦</div>
+            <div class="timeline" id="timeline" aria-live="polite"></div>
           </div>
-          <div class="conversation" id="conversation" aria-live="polite">
-            <div class="message agent-message">
-              <div class="message-avatar">✦</div>
-              <div class="message-body">
-                <div class="message-meta">Evidence Agent <time>now</time></div>
-                <p>I’m ready to help review the records connected to <strong id="welcome-case">jyothi</strong>. Ask me for a documented fact, a timeline detail, or the next missing piece of evidence.</p>
-                <p class="muted-note">No patient records are connected yet, so I will not infer or invent case findings.</p>
+
+          <aside class="sources-panel">
+            <div class="section-heading">
+              <div>
+                <span class="eyebrow">Source library</span>
+                <h2>Reports & scans</h2>
               </div>
             </div>
-            <div class="suggestions" id="suggestions">
-              <button type="button" data-prompt="What records are available for this case?">What records are available?</button>
-              <button type="button" data-prompt="What is the most important missing evidence?">What is missing?</button>
-              <button type="button" data-prompt="Summarize the active case with citations.">Summarize the case</button>
-            </div>
-          </div>
-          <form class="composer" id="chat-form">
-            <textarea id="message-input" rows="1" placeholder="Ask a question about the active case..." aria-label="Message" required></textarea>
-            <button class="send-button" type="submit" aria-label="Send message">↑</button>
-          </form>
-          <p class="composer-note">Evidence Agent can make mistakes. Verify every material finding against the cited source.</p>
+            <div class="source-list" id="source-list"></div>
+            <div class="source-note"><span>↗</span> Select “Open source” on any record to view its report or scan link.</div>
+          </aside>
         </section>
       </main>
     </div>
+
+    <dialog class="record-dialog" id="record-dialog">
+      <form method="dialog" id="record-form">
+        <div class="dialog-heading">
+          <div>
+            <span class="eyebrow">Structured evidence</span>
+            <h2>Add a record</h2>
+          </div>
+          <button class="close-button" id="close-dialog" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="form-grid">
+          <label>Record type
+            <select id="record-type" required>
+              <option value="report">Report</option>
+              <option value="scan">Scan / imaging</option>
+              <option value="medication">Medication administered</option>
+              <option value="visit">Visit / encounter</option>
+            </select>
+          </label>
+          <label>Date
+            <input id="record-date" type="date" required />
+          </label>
+          <label class="form-wide">Title
+            <input id="record-title" required placeholder="e.g. Pathology report or medication name" />
+          </label>
+          <label id="medication-field">Medication, dose, and route
+            <input id="record-medication" placeholder="e.g. Medication — dose — route" />
+          </label>
+          <label id="status-field">Status
+            <select id="record-status">
+              <option value="">Not specified</option>
+              <option>Administered</option>
+              <option>Scheduled</option>
+              <option>Held</option>
+              <option>Discontinued</option>
+            </select>
+          </label>
+          <label class="form-wide">What the record says
+            <textarea id="record-summary" rows="4" required placeholder="Preserve the source wording. Add measurements, findings, and context."></textarea>
+          </label>
+          <label class="form-wide">Source link
+            <input id="record-source" type="url" placeholder="https://... or a secure document URL" />
+          </label>
+        </div>
+        <p class="form-note">Use links to approved, access-controlled report or scan locations. Do not paste private records into public repositories.</p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="cancel-dialog" type="button">Cancel</button>
+          <button class="primary-button" type="submit">Save record</button>
+        </div>
+      </form>
+    </dialog>
     <script src="script.js"></script>
   </body>
 </html>
