@@ -20,6 +20,22 @@ persistent Node.js service using the GitHub Copilot SDK. It exposes
 The API includes CORS headers for the frontend-to-service connection. Do not
 put a GitHub token in the frontend or GitHub Pages files.
 
+## Vercel Blob file storage
+
+The report form uploads demo PDFs and text files to the Vercel `/api/upload`
+function. To enable it:
+
+1. In the Vercel project, open **Storage → Create Storage → Blob**.
+2. Create and connect a Blob store to the project.
+3. Add the read-write token environment variable when prompted.
+4. Redeploy the project.
+
+The current upload route uses a **public** Blob store because this phase is
+limited to synthetic/demo files. Change `access: "public"` to `access:
+"private"` and add authentication and authorized download routes before storing
+real patient records. A private Blob URL cannot be opened directly by an
+unauthenticated browser.
+
 ## Security boundary
 
 This scaffold does not store patient records, process DICOM files, authenticate

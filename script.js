@@ -305,7 +305,23 @@ async function analyzeReport() {
   const sourceTitle = file?.name || "Pasted report";
   const reportId = `report-${Date.now()}`;
   const clippedText = text.length > 1_500_000 ? text.slice(0, 1_500_000) : text;
-  const response = await fetch(apiBaseUrl || "/api/chat", {
+  let sourceUrl = "";
+  if (file) {
+    const uploadEndpoint = apiBaseUrl
+      ? apiBaseUrl.replace(/\/chat$/, "/upload")
+      : "/api/upload";
+    const uploadForm = new FormData();
+    uploadForm.append("case_id", caseInput.value.trim() || "jyothi");
+    uploadForm.append("file", file);
+    const uploadResponse = await fetch(uploadEndpoint, { method: "PUT", body: uploadForm });
+    const uploadPayload = await uploadResponse.json();
+    if (!uploadResponse.ok || uploadPayload.error) {
+      throw new Error(uploadPayload.error?.message || "The report file could not be stored.");
+    }
+    sourceUrl = uploadPayload.url || "";
+  }
+  const chatEndpoint = apiBaseUrl || "/api/chat";
+  const response = await fetch(chatEndpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -331,6 +347,7 @@ async function analyzeReport() {
     date: reportDate.value || new Date().toISOString().slice(0, 10),
     text: clippedText,
     answer: payload.answer,
+    source: sourceUrl,
   };
   analysisOutput.textContent = payload.answer;
   analysisResult.hidden = false;
@@ -419,7 +436,7 @@ saveAnalysisRecord.addEventListener("click", () => {
     detail: `Analyzed ${reportType.options[reportType.selectedIndex].text}`,
     summary: latestAnalysis.answer,
     content: latestAnalysis.text,
-    source: "",
+    source: latestAnalysis.source || "",
   });
   selectedDate = latestAnalysis.date;
   saveRecords();
