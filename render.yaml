@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: joythi-case-emr-copilot
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: COPILOT_GITHUB_TOKEN
+        sync: false
+      - key: COPILOT_MODEL
+        value: gpt-5.4
