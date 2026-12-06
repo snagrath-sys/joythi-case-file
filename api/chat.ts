@@ -223,12 +223,12 @@ export default async function handler(
     title: record.title,
   }));
 
-  if (!process.env.OPENAI_API_KEY) {
+  if (!process.env.GITHUB_TOKEN) {
     return respond(res, 500, {
       case_id,
       error: {
         code: "missing_configuration",
-        message: "OPENAI_API_KEY is not configured.",
+        message: "GITHUB_TOKEN is not configured.",
       },
     });
   }
@@ -239,33 +239,39 @@ export default async function handler(
       : `Evidence records for case ${case_id}:\n${formatRecords(suppliedRecords)}`;
 
   try {
-    const openAiResponse = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-        "Content-Type": "application/json",
+    const modelResponse = await fetch(
+      process.env.GITHUB_MODELS_ENDPOINT ||
+        "https://models.github.ai/inference/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+          "Content-Type": "application/json",
+          "X-GitHub-Api-Version": "2026-03-10",
+        },
+        body: JSON.stringify({
+          model: process.env.GITHUB_MODEL || "openai/gpt-4.1",
+          temperature: 0,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "system", content: evidenceInstruction },
+            ...messages,
+          ],
+        }),
       },
-      body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-        temperature: 0,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "system", content: evidenceInstruction },
-          ...messages,
-        ],
-      }),
-    });
+    );
 
-    const payload = (await openAiResponse.json()) as {
+    const payload = (await modelResponse.json()) as {
       choices?: Array<{ message?: { content?: string } }>;
       error?: { message?: string; type?: string };
     };
-    if (!openAiResponse.ok) {
+    if (!modelResponse.ok) {
       return respond(res, 502, {
         case_id,
         error: {
-          code: "openai_error",
-          message: payload.error?.message || "OpenAI request failed.",
+          code: "github_models_error",
+          message: payload.error?.message || "GitHub Models request failed.",
           details: payload.error?.type,
         },
       });
@@ -277,7 +283,7 @@ export default async function handler(
         case_id,
         error: {
           code: "empty_model_response",
-          message: "OpenAI returned no answer.",
+          message: "GitHub Models returned no answer.",
         },
       });
     }
@@ -297,7 +303,7 @@ export default async function handler(
       case_id,
       error: {
         code: "upstream_unavailable",
-        message: "Unable to reach OpenAI.",
+        message: "Unable to reach GitHub Models.",
         details: error instanceof Error ? error.message : undefined,
       },
     });
